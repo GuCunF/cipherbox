@@ -216,6 +216,25 @@ Windows 发布包计划通过 **[SignPath Foundation](https://signpath.org/)**�
 
 发布包会同时附上 SHA256，可用 `Get-FileHash <文件> -Algorithm SHA256` 核对。
 
+### 如果免安装版解压后打不开（历史版本）
+
+1.x～2.1 时期曾提供过**单文件**自包含 exe（一个 133 MB 的 CipherBox.exe）。
+部分机器上它会一闪而过，日志里能看到：
+
+```
+Failure processing application bundle.
+Failed to create directory [...\Temp\.net\CipherBox\] ... Error code: 5
+```
+
+这是 .NET 单文件宿主在解压临时文件时被系统拒绝（常见于杀软实时保护或受控文件夹访问），
+**不是程序逻辑问题**。2.2 起已改用**目录形式**分发，不再需要解压，不会再遇到。
+
+如果手上还有旧版单文件 exe，可以设一个环境变量绕开：
+
+```powershell
+$env:DOTNET_BUNDLE_EXTRACT_BASE_DIR = "D:\cbx-extract"
+.\CipherBox.exe
+```
 ### 如果弹出「Windows 已保护你的电脑」
 
 **这是 Windows 对未签名程序的默认提示，不是病毒警告，也不是本程序的行为。**

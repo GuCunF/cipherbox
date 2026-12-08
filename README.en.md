@@ -210,6 +210,26 @@ Windows builds are intended to be code-signed through the **[SignPath Foundation
 
 Until then Windows may show "Unknown publisher". Verify downloads against this repository's Releases page and the SHA256 values listed there — check them with `Get-FileHash <file> -Algorithm SHA256`.
 
+### If a portable build will not start (older versions)
+
+Versions 1.x–2.1 once shipped a **single-file** self-contained exe (one 133 MB `CipherBox.exe`).
+On some machines it exits immediately with this in the console:
+
+```
+Failure processing application bundle.
+Failed to create directory [...\Temp\.net\CipherBox\] ... Error code: 5
+```
+
+That is the .NET single-file host being denied permission to extract its temporary files
+(commonly antivirus real-time protection or Controlled folder access), **not a logic bug**.
+Since 2.2 the self-contained build ships as a normal folder, so this no longer happens.
+
+If you still have an old single-file exe, set this before running it:
+
+```powershell
+$env:DOTNET_BUNDLE_EXTRACT_BASE_DIR = "D:\cbx-extract"
+.\CipherBox.exe
+```
 ### If Windows shows "Windows protected your PC"
 
 **This is Windows' default prompt for unsigned programs — not a virus warning, and not something this app does.**
