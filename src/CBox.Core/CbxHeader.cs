@@ -156,6 +156,14 @@ public sealed class CbxHeader
     {
         using var collected = new MemoryStream();
 
+        // 文件还没固定头那么长，肯定不是本程序的加密文件。
+        // 这里要抢在 ReadExactly 之前判，否则会抛「文件不完整」，
+        // 用户拿个 txt 来解密会看到「文件被截断」，一头雾水。
+        if (stream.CanSeek && stream.Length < CbxFormat.FixedPartSize)
+        {
+            throw new CbxException(CbxErrorCode.NotCbxFile);
+        }
+
         var fixedPart = ReadExactly(stream, CbxFormat.FixedPartSize);
         collected.Write(fixedPart);
 
